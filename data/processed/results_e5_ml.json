@@ -1,0 +1,52 @@
+[
+  {
+    "Modele": "Multinomial Naive Bayes",
+    "Famille": "ML Classique",
+    "Representation": "TF-IDF (25k)",
+    "Val_F1_macro": 0.5306,
+    "Test_Accuracy": 0.6641,
+    "Test_F1_macro": 0.5316,
+    "Test_F1_weighted": 0.6623,
+    "Temps_s": 0.2
+  },
+  {
+    "Modele": "Regression Logistique (TF-IDF)",
+    "Famille": "ML Classique",
+    "Representation": "TF-IDF (25k)",
+    "Val_F1_macro": 0.5891,
+    "Test_Accuracy": 0.6949,
+    "Test_F1_macro": 0.585,
+    "Test_F1_weighted": 0.7058,
+    "Temps_s": 44.7
+  },
+  {
+    "Modele": "Regression Logistique (W2V)",
+    "Famille": "ML Classique",
+    "Representation": "Word2Vec (100d)",
+    "Val_F1_macro": 0.4293,
+    "Test_Accuracy": 0.4999,
+    "Test_F1_macro": 0.4355,
+    "Test_F1_weighted": 0.5445,
+    "Temps_s": 15.5
+  },
+  {
+    "Modele": "LinearSVC (C=0.25)",
+    "Famille": "ML Classique",
+    "Representation": "TF-IDF (25k)",
+    "Val_F1_macro": 0.6069,
+    "Test_Accuracy": 0.7073,
+    "Test_F1_macro": 0.5947,
+    "Test_F1_weighted": 0.7127,
+    "Temps_s": 74.7
+  },
+  {
+    "Modele": "Random Forest (W2V)",
+    "Famille": "ML Classique",
+    "Representation": "Word2Vec (100d)",
+    "Val_F1_macro": 0.5816,
+    "Test_Accuracy": 0.694,
+    "Test_F1_macro": 0.5777,
+    "Test_F1_weighted": 0.6902,
+    "Temps_s": 175.5
+  }
+]

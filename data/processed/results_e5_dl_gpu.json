@@ -1,0 +1,22 @@
+[
+  {
+    "Modele": "BiLSTM GPU (109k, 8 ep)",
+    "Famille": "DL Sequentiel",
+    "Representation": "Word2Vec seq (80 tok)",
+    "Val_F1_macro": 0.6251,
+    "Test_Accuracy": 0.7253,
+    "Test_F1_macro": 0.6132,
+    "Test_F1_weighted": 0.7278,
+    "Temps_s": 177.2
+  },
+  {
+    "Modele": "BiGRU GPU (109k, 8 ep)",
+    "Famille": "DL Sequentiel",
+    "Representation": "Word2Vec seq (80 tok)",
+    "Val_F1_macro": 0.627,
+    "Test_Accuracy": 0.7206,
+    "Test_F1_macro": 0.6128,
+    "Test_F1_weighted": 0.7254,
+    "Temps_s": 115.6
+  }
+]

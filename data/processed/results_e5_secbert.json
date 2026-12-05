@@ -1,0 +1,12 @@
+[
+  {
+    "Modele": "SecBERT (Cyber Fine-Tuned)",
+    "Famille": "Transformer",
+    "Representation": "jackaduma/SecBERT (128 tok)",
+    "Val_F1_macro": 0.6472,
+    "Test_Accuracy": 0.7405,
+    "Test_F1_macro": 0.64,
+    "Test_F1_weighted": 0.7433,
+    "Temps_s": 1086.4
+  }
+]

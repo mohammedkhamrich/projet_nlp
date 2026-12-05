@@ -1,0 +1,12 @@
+[
+  {
+    "Modele": "DistilBERT (Fine-Tuned)",
+    "Famille": "Transformer",
+    "Representation": "distilbert-base-uncased (128 tok)",
+    "Val_F1_macro": 0.6471,
+    "Test_Accuracy": 0.7441,
+    "Test_F1_macro": 0.6414,
+    "Test_F1_weighted": 0.7465,
+    "Temps_s": 1048.8
+  }
+]

@@ -1,0 +1,20 @@
+[
+  {
+    "corpus": "corpus_B",
+    "lignes_brutes": 176348,
+    "apres_retrait_rejected": 166128,
+    "apres_filtre_labels": 166116,
+    "apres_dedup_brute": 156140,
+    "lignes_finales": 155999,
+    "lignes_supprimees_total": 20349
+  },
+  {
+    "corpus": "corpus_A",
+    "lignes_brutes": 160041,
+    "apres_retrait_rejected": 155218,
+    "apres_filtre_labels": 155218,
+    "apres_dedup_brute": 147841,
+    "lignes_finales": 147784,
+    "lignes_supprimees_total": 12257
+  }
+]
