@@ -10,15 +10,8 @@
 ---
 
 ## Table des matières
-1. [Introduction et problématique](#1-introduction-et-problématique)
-2. [Étape 1 — Collecte des données, sécurité et traçabilité](#2-étape-1--collecte-des-données-sécurité-et-traçabilité)
-3. [Étape 2 — Exploration et prétraitement NLP](#3-étape-2--exploration-et-prétraitement-nlp)
-4. [Étape 3 — Représentations numériques du texte (9 méthodes)](#4-étape-3--représentations-numériques-du-texte-9-méthodes)
-5. [Étape 4 — Constitution du corpus étiqueté et protocole anti-fuite](#5-étape-4--constitution-du-corpus-étiqueté-et-protocole-anti-fuite)
-6. [Étape 5 — Modélisation et comparaison des 11 modèles](#6-étape-5--modélisation-et-comparaison-des-11-modèles)
-7. [Étape 6 — Application en conditions réelles sur le Corpus A (2025–2026)](#7-étape-6--application-en-conditions-réelles-sur-le-corpus-a-20252026)
-8. [Étape 7 — Évaluation critique, limites et guide d'amélioration](#8-étape-7--évaluation-critique-limites-et-guide-damélioration)
-9. [Conclusion](#9-conclusion)
+
+[TOC]
 
 ---
 
@@ -86,6 +79,12 @@ Sur `corpus_B` (`155 999` lignes finales) :
 - **Mentions CVSS :** `3 064` → **`0`** (`text_bert`) / `1` (`text_classic`).
 - **URLs :** `1 125` → **`0`** (`text_classic`).
 
+
+<figure><img src="figures/eda_classes_longueurs.png" alt="Figure 1 — Distribution des classes de sévérité (Corpus B) et longueur des descriptions (Corpus B vs Corpus A)."><figcaption>Figure 1 — Distribution des classes de sévérité (Corpus B) et longueur des descriptions (Corpus B vs Corpus A).</figcaption></figure>
+
+
+<figure><img src="figures/pretraitement_avant_apres.png" alt="Figure 2 — Tokens les plus fréquents et longueur des textes avant et après prétraitement (Corpus B)."><figcaption>Figure 2 — Tokens les plus fréquents et longueur des textes avant et après prétraitement (Corpus B).</figcaption></figure>
+
 ---
 
 ## 4. Étape 3 — Représentations numériques du texte (9 méthodes)
@@ -100,9 +99,13 @@ L'ensemble des **9 approches** de vectorisation du cours ont été implémentée
 | 4 | **GloVe (`wiki-gigaword-100`)** | Mot (co-occurrence) | 100 | Dense `float32` | Non | Non | `400 000` mots (`169,8 s`), **décalage de domaine prouvé** (`injection → lethal, dose, infusion`) |
 | 5 | **FastText (sous-mots CVE)** | Sous-mot (n-grammes) | 100 | Dense `float32` | Non | **Oui** | `230,3 s`, gère le mot inconnu `sqliinjection_custom` (norme `1,889`) et variantes `rxss/uxss` |
 | 6 | **Doc2Vec (PV-DM)** | Document | 100 | Dense `float32` | Partiel | Via `infer` | `221,0 s` (`59,51 Mo`), retrouve `CVE-2018-3811` (`cos=0,668`) proche de `CVE-2018-3810` |
-| 7 | **ELMo (BiLM PyTorch)** | Mot contextuel (BiLSTM) | 256 | Dense `float32` | **Oui** | Possible (char) | Entraîné sur 15k CVE (`901,9 s`, vocab `8 002`), `cos('root' user vs dir) = 0,996` |
+| 7 | **ELMo (BiLM PyTorch)** | Mot contextuel (BiLSTM) | 256 | Dense `float32` | **Oui** | Possible (char) | Entraîné sur 15k CVE (`901,9 s`, vocab `8 002`), `cos('root' user vs dir) = 0,996` : contexte très peu capté |
 | 8 | **BERT (`distilbert-base-uncased`)** | Token / Phrase (Attention) | 768 | Dense `float32` | **Oui** | **Oui** (WordPiece) | Sur 1 000 CVE (`385,9 s`), sépare nettement la polysémie : `cos('root') = 0,822` |
 | 9 | **SBERT (`all-MiniLM-L6-v2`)** | Phrase siamoise | 384 | Dense `float32` | **Oui** | **Oui** (WordPiece) | `140,7 s`, recherche sémantique pertinente (`cos=0,610` sur SQLi RCE) |
+
+<figure><img src="figures/tfidf_top_termes.png" alt="Figure 3 — Termes TF-IDF moyens les plus élevés pour chaque classe de sévérité."><figcaption>Figure 3 — Termes TF-IDF moyens les plus élevés pour chaque classe de sévérité.</figcaption></figure>
+
+**ELMo vs BERT :** la similarité de `0,996` entre les deux occurrences de `root` montre que notre mini-BiLM (2 époques sur 15 000 descriptions, sans couche de caractères) **capte très peu le contexte**, contrairement à BERT (`0,822`) qui sépare nettement les deux sens. Ce résultat illustre l'avantage du pré-entraînement massif des Transformers sur un BiLM entraîné localement (l'ELMo original est appris sur environ un milliard de mots).
 
 **Enseignement clé :** L'expérience GloVe vs Word2Vec démontre l'importance cruciale d'un entraînement sur le domaine cybersécurité : sur Wikipédia, `injection` relève du domaine médical, alors que sur le corpus NVD il relève immédiatement de l'injection SQL.
 
@@ -121,8 +124,13 @@ Après suppression des numéros de version dans `text_classic`, des CVE d'un mê
 | **Total Corpus B** | **155 999** | **2 968 (1,90 %)** | **68 025 (43,61 %)** | **61 215 (39,24 %)** | **23 791 (15,25 %)** |
 
 ### 5.2 Audit anti-fuite et déséquilibre des classes
-- **Audit de chevauchement :** **`0` chevauchement** vérifié entre `(Train vs Val)`, `(Train vs Test)` et `(Val vs Test)` sur les trois colonnes `cve_id`, `text_bert` et `text_classic`.
+- **Audit de chevauchement :** **`0` chevauchement exact** vérifié entre `(Train vs Val)`, `(Train vs Test)` et `(Val vs Test)` sur les trois colonnes `cve_id`, `text_bert` et `text_classic`.
+- **Limite : quasi-doublons (*templates*).** Beaucoup de CVE suivent un même modèle de rédaction et ne diffèrent que par le nom du produit (ex. *« Improper Neutralization of Input During Web Page Generation… vulnerability in [plugin] »*). Ces quasi-doublons ne sont pas exclus par le split groupé : `24,6 %` des CVE de Test partagent leurs 80 premiers caractères avec une CVE de Train. Leur effet sur les scores est mesuré en section 8.2.
 - **Déséquilibre sévère de `LOW` (`1,90 %`) :** Les poids inverses complets (`balanced`) attribuent un coefficient `13,143` à `LOW` contre `0,573` à `MEDIUM`. Des tests initiaux sur CPU ont montré qu'un poids de `13,14×` effondrait la précision de `LOW` à `12,86 %` (trop de faux positifs). Sur les modèles GPU (DL & Transformers), une pondération adoucie par racine carrée **`sqrt(balanced)`** (`~[3,625, 0,757, 0,799, 1,280]`) a offert un compromis nettement supérieur entre rappel de `LOW` et précision globale.
+
+
+<figure><img src="figures/stratification_split.png" alt="Figure 4 — Répartition des quatre classes dans Train, Validation et Test (stratification)."><figcaption>Figure 4 — Répartition des quatre classes dans Train, Validation et Test (stratification).</figcaption></figure>
+
 
 ---
 
@@ -146,6 +154,8 @@ Pour couvrir l'ensemble du spectre demandé par le sujet malgré une contrainte 
 | **10** | BiLSTM (W2V, CPU 30k, 4 ep) | DL Séquentiel | Word2Vec seq (50 tok) | 0,4966 | 0,5972 | 0,5050 | 0,6238 | 240,3 |
 | **11** | Régression Logistique (W2V) | ML Classique | Word2Vec mean (100d) | 0,4293 | 0,4999 | 0,4355 | 0,5445 | 15,5 |
 
+<figure><img src="figures/comparaison_modeles.png" alt="Figure 5 — Accuracy et F1-macro sur Test des 11 modèles."><figcaption>Figure 5 — Accuracy et F1-macro sur Test des 11 modèles.</figcaption></figure>
+
 ### 6.2 Détail par classe du modèle champion (`DistilBERT`) vs `LinearSVC` et `SecBERT`
 
 | Classe | Support Test | `LinearSVC` F1 | `SecBERT` F1 | `DistilBERT` Précision | `DistilBERT` Rappel | **`DistilBERT` F1** |
@@ -160,13 +170,15 @@ Pour couvrir l'ensemble du spectre demandé par le sujet malgré une contrainte 
 1. **Hiérarchie nette des familles :** Transformers (`74,41 %`) > DL Séquentiel GPU (`72,53 %`) > ML Classique TF-IDF (`70,73 %`) > ML sur moyenne Word2Vec (`49,99 %`).
 2. **Effet de la représentation :** en ML linéaire, la moyenne simple des vecteurs Word2Vec (`49,99 %`) perd l'ordre et les n-grammes critiques (`unauthenticated remote` vs `authenticated local`), là où TF-IDF bigrammes atteint `70,73 %` et le BiLSTM séquentiel `72,53 %`.
 3. **Effet du volume d'entraînement :** passer le `BiLSTM` de `30 000` exemples (CPU, 4 ep) à `109 248` exemples (GPU, 8 ep) fait bondir l'Accuracy de **`+12,81` points** (`59,72 % → 72,53 %`) et le F1-macro de **`+0,1082`**.
-4. **DistilBERT vs SecBERT :** `SecBERT` obtient un F1 légèrement supérieur sur la classe rare `LOW` (`0,3584` vs `0,3541`) et une Validation quasi identique (`0,6472` vs `0,6471`), tandis que `DistilBERT` l'emporte légèrement sur `Test_F1_macro` (`0,6414` vs `0,6400`) et `Test_Accuracy` (`74,41 %` vs `74,05 %`), ce qui en fait le champion retenu pour l'Étape 6.
+4. **Choix du champion (sur Validation, jamais sur Test) :** toutes les sélections (valeur de `C` du SVM, meilleure époque, meilleur modèle) sont faites sur `Val_F1_macro`. `SecBERT` (`0,6472`) et `DistilBERT` (`0,6471`) sont à égalité sur Validation : l'écart de `0,0001` est très inférieur à la variance d'un réentraînement. La règle fixée est : *si l'écart est < `0,001`, on retient le modèle le plus léger*. **`DistilBERT`** (6 couches Transformer contre 12, inférence environ 2× plus rapide) est donc le champion appliqué à l'Étape 6. Son score de Test (`74,41 %`) est rapporté à titre d'évaluation, pas utilisé pour le choix.
 
 ---
 
 ## 7. Étape 6 — Application en conditions réelles sur le Corpus A (`2025–2026`)
 
 Le modèle champion **`DistilBERT (Fine-Tuned)`** a été appliqué à l'intégralité des **`147 784` CVE nettoyées** du Corpus A (`corpus_A_predictions.parquet`).
+
+**Nature réelle du Corpus A :** au moment de la collecte, le NVD avait déjà publié un score CVSS pour **`142 267` CVE (96 %)** du Corpus A — `31 468` scores `Primary` (NVD) et `110 799` scores `Secondary` (fournis par le CNA, l'organisme qui publie la CVE). Seules **`5 517` CVE** n'ont aucun score. Le Corpus A a donc deux usages : (1) **application réelle** sur les `5 517` CVE non notées ; (2) **test de généralisation temporelle** sur des CVE de 2025–2026 jamais vues à l'entraînement (2018–2024).
 
 ### 7.1 Prédictions sur les `5 517` CVE sans aucun score CVSS
 - **Confiance moyenne du modèle (probabilité softmax maximale) :** **`0,815` (`81,5 %`)**.
@@ -175,6 +187,7 @@ Le modèle champion **`DistilBERT (Fine-Tuned)`** a été appliqué à l'intégr
   - `MEDIUM` : `4 579` CVE (`83,00 %`)
   - `HIGH` : `899` CVE (`16,30 %`)
   - `CRITICAL` : `36` CVE (`0,65 %`)
+- **Lecture critique :** `83 %` de `MEDIUM` contre `44 %` dans le Corpus B. Ces CVE ne sont pas représentatives : **`96 %` sont des correctifs du noyau Linux** (*« In the Linux kernel, the following vulnerability has been resolved… »*), très longs (médiane `115` mots, donc tronqués à 128 tokens) et décrivant le correctif plutôt que l'impact. Le modèle se replie alors sur la classe majoritaire. Ces prédictions sont une **aide au tri**, pas une notation officielle.
 - **Exemples qualitatifs vérifiés :**
   - `CVE-2026-125896` (`Deferred`) → **`CRITICAL` (`95,03 %`)** : absence de contrôle d'authentification et de capacité sur plugin WordPress.
   - `CVE-2026-98309` (`Received`) → **`HIGH` (`97,90 %`)** : vulnérabilité *Use-After-Free (UAF)* dans le noyau Linux (`drm/vc4`).
@@ -186,7 +199,19 @@ Sur les CVE du Corpus A disposant déjà d'une étiquette CVSS :
 - **Sous-ensemble `Primary` (évaluations officielles NVD, `n = 31 468`) :** `Accuracy = 0,6813`, `F1_macro = 0,5469`.
 - **Sous-ensemble `Secondary` (évaluations hétérogènes des CNA/fournisseurs, `n = 110 799`) :** `Accuracy = 0,5815`, `F1_macro = 0,4637`.
 
-Cette différence nette de **+10 points** s'explique scientifiquement : le modèle a appris sur `Corpus B` (dont `88 %` des scores sont `Primary` NVD) la politique stricte de notation du NIST. En 2025–2026, les scores `Secondary` fournis directement par différents éditeurs (CNA) présentent une variance de sévérité plus hétérogène, expliquant l'écart entre `Primary` et `Secondary`.
+| Jeu d'évaluation | n | Accuracy | F1-macro |
+|---|---:|---:|---:|
+| Test aléatoire 2018–2024 | 23 418 | 0,7441 | 0,6414 |
+| Test propre sans templates (section 8.2) | 17 650 | 0,7262 | 0,6086 |
+| Corpus A 2025–2026, scores NVD `Primary` | 31 468 | 0,6813 | 0,5469 |
+| Corpus A 2025–2026, scores CNA `Secondary` | 110 799 | 0,5815 | 0,4637 |
+
+1. **Dérive temporelle :** à source d'étiquettes identique (NVD `Primary`), l'accuracy baisse d'environ **6 points** entre le Test aléatoire et les CVE de 2025–2026. Les descriptions récentes sont plus longues (médiane `52` mots contre `37`) et couvrent de nouveaux produits : un split aléatoire surestime la performance en production.
+2. **Désaccord NVD / CNA :** l'écart supplémentaire d'environ **10 points** sur les scores `Secondary` vient surtout de la source des étiquettes. Le modèle a appris sur le Corpus B (dont `87 %` des scores sont `Primary`) la façon de noter du NVD, alors que les CNA notent différemment : par exemple `11 %` de `CRITICAL` côté CNA, contre `18 %` prédits par le modèle sur ces CVE. Une partie de « l'erreur » reflète donc une incohérence entre sources plutôt qu'une erreur du modèle.
+
+
+<figure><img src="figures/corpusA_distribution.png" alt="Figure 6 — Distribution des sévérités : Corpus B réel (2018–2024) vs Corpus A prédit (2025–2026)."><figcaption>Figure 6 — Distribution des sévérités : Corpus B réel (2018–2024) vs Corpus A prédit (2025–2026).</figcaption></figure>
+
 
 ---
 
@@ -200,25 +225,53 @@ Cette différence nette de **+10 points** s'explique scientifiquement : le modè
 | DL Seq : `BiLSTM GPU` | 72,53 % | 24,49 % | 2,98 % | 89,1 % |
 | **Transformer : `DistilBERT`** | **74,41 %** | **22,86 %** | **2,72 %** | **89,4 %** |
 
+<figure><img src="figures/matrices_confusion.png" alt="Figure 7 — Matrices de confusion normalisées (rappel par classe) des champions de chaque famille."><figcaption>Figure 7 — Matrices de confusion normalisées (rappel par classe) des champions de chaque famille.</figcaption></figure>
+
 Chez `DistilBERT`, la quasi-totalité des erreurs (`89,4 %`) se situe à **un seul niveau d'écart** (`MEDIUM ↔ HIGH` ou `HIGH ↔ CRITICAL`), et le taux de confusion critique extrême (`CRITICAL` prédit `LOW`) n'est que de **`0,1 %`**.
 
-### 8.2 Interprétation des erreurs réelles
+### 8.2 Robustesse : effet des quasi-doublons (*templates*)
+
+Une CVE de Test est considérée comme *quasi-doublon* si ses 80 premiers caractères (en minuscules) apparaissent au début d'une description de Train. C'est le cas de `5 768` CVE sur `23 418` (`24,6 %`). Les métriques ont été recalculées sur le **Test propre** (`17 650` CVE), à partir des prédictions déjà sauvegardées :
+
+| Modèle | Acc. Test complet | Acc. quasi-doublons | Acc. Test propre | F1-macro complet | F1-macro propre |
+|---|---:|---:|---:|---:|---:|
+| LinearSVC (`C=0.25`) | 0,7073 | 0,7687 | 0,6872 | 0,5947 | 0,5631 |
+| BiLSTM GPU | 0,7253 | 0,7826 | 0,7066 | 0,6132 | 0,5796 |
+| **DistilBERT** | **0,7441** | 0,7989 | **0,7262** | **0,6414** | **0,6086** |
+| SecBERT | 0,7405 | 0,7999 | 0,7211 | 0,6400 | 0,6026 |
+
+Sur les quasi-doublons, tous les modèles sont nettement meilleurs (~`0,77–0,80`) : une partie de la performance vient de la reconnaissance de templates. Sur le Test propre, les scores baissent d'environ **2 points d'accuracy et 3 points de F1-macro**, mais **le classement des modèles est inchangé**. Les conclusions comparatives restent donc valides, et les chiffres du Test propre sont l'estimation la plus honnête sur des descriptions réellement nouvelles.
+
+
+<figure><img src="figures/quasi_doublons.png" alt="Figure 8 — F1-macro sur le Test complet et sur le Test propre (sans quasi-doublons)."><figcaption>Figure 8 — F1-macro sur le Test complet et sur le Test propre (sans quasi-doublons).</figcaption></figure>
+
+### 8.3 Interprétation des erreurs réelles
 L'examen qualitatif des erreurs sur le jeu de Test met en évidence la limite intrinsèque du texte seul :
 - `CVE-2018-3814` (*Vrai=`HIGH` → Prédit=`CRITICAL`*) : exécution de code PHP arbitraire via upload de fichier dans Craft CMS — le modèle prédit `CRITICAL` sur la présence d'exécution de code arbitraire, alors que la nécessité d'être authentifié administrateur abaisse le score CVSS à `HIGH`.
 - `CVE-2017-1000487` (*Vrai=`CRITICAL` → Prédit=`HIGH`*) : injection de commandes dans `plexus-utils` — description très courte (`19` mots) sans mention explicite d'accessibilité réseau sans authentification.
 
-### 8.3 Limites identifiées
+### 8.4 Limites identifiées
 1. **Information partielle dans les descriptions NVD :** les 8 métriques du vecteur CVSS (`AV`, `AC`, `PR`, `UI`, `S`, `C`, `I`, `A`) ne sont pas systématiquement explicitées dans la prose.
 2. **Déséquilibre extrême sur `LOW` (`1,90 %`) :** responsable à lui seul de l'écart entre l'Accuracy (`74,41 %`) et le F1-macro (`0,6414`).
 3. **Troncature à `128` tokens sur Transformers :** en `2025–2026`, le 95e percentile atteint `162` mots (vs `112` dans Corpus B), tronquant les fins de descriptions longues.
 4. **Dérive temporelle et hétérogénéité CNA (`Secondary`) :** l'apparition massive des CNA en 2025–2026 modifie le style rédactionnel et les seuils de notation.
+5. **Quasi-doublons :** environ un quart du Test reprend un template vu en Train, ce qui gonfle les scores d'environ 2 à 3 points (section 8.2).
+6. **Embeddings non supervisés appris avant le split :** `Word2Vec`, `FastText` et `Doc2Vec` ont été entraînés sur tout le Corpus B, donc aussi sur les textes (sans étiquettes) de Validation et de Test. Cette fuite est faible mais concerne les modèles `RF/LR (W2V)` et `BiLSTM/BiGRU`.
+7. **Hétérogénéité des étiquettes :** `99,8 %` viennent de CVSS v3.x, mais `312` viennent de CVSS v4.0 et `10` de CVSS v2 (dont l'échelle n'a pas de classe `CRITICAL`).
 
-### 8.4 Guide d'améliorations reproductibles (pour la suite du binôme)
+### 8.5 Difficultés rencontrées
+- **Fuites cachées dans les textes bruts :** `3 064` descriptions contenaient leur propre score CVSS → nettoyage par expressions régulières.
+- **Déséquilibre (`LOW = 1,90 %`) :** les poids `balanced` complets faisaient chuter la précision de `LOW` → poids adoucis `sqrt(balanced)`.
+- **Contrainte matérielle (CPU, 8 Go de RAM) :** entraînement des modèles lourds sur GPU T4 (Google Colab), modèles CPU sur un sous-échantillon de 30 000 CVE.
+
+### 8.6 Pistes d'amélioration
 Toute amélioration doit réutiliser les fichiers figés `train.parquet`, `val.parquet`, `test.parquet` et `corpus_A_clean.parquet` (`seed=42`, sélection sur `Val_F1_macro`) :
 1. **Passage à `max_len=256` et Transformers plus performants (`microsoft/deberta-v3-base`, `roberta-base`, ou `SecBERT` sur 4–5 époques).**
 2. **Intégration de la métadonnée `cwe` (non fuyarde, disponible sur >94 % des CVE sans CVSS) :** préfixer `text_bert` par `f"[{cwe}] {text_bert}"` afin de fournir au Transformer la famille de faiblesse (ex. `CWE-89`, `CWE-79`, `CWE-787`).
 3. **Fonction de perte adaptée au déséquilibre et à l'ordre (`LOW < MEDIUM < HIGH < CRITICAL`) :** Focal Loss ou perte ordinale + calibration des seuils sur `val.parquet`.
 4. **Ensembling (`Soft Voting`) :** fusionner les probabilités de `DistilBERT`, `SecBERT` et `LinearSVC` calibré.
+5. **Split temporel et anti-templates :** entraîner sur 2018–2022, valider sur 2023, tester sur 2024, et regrouper les quasi-doublons (*MinHash* ou similarité SBERT) avant le découpage.
+6. **Réentraîner `Word2Vec` sur Train uniquement** pour supprimer la fuite non supervisée.
 
 ---
 
@@ -226,4 +279,30 @@ Toute amélioration doit réutiliser les fichiers figés `train.parquet`, `val.p
 
 Ce projet démontre la mise en œuvre complète d'une chaîne industrielle de NLP & Text Mining sur `336 389` vulnérabilités officielles issues de la NVD : collecte incrémentale sécurisée et journalisée, nettoyage sans fuite de données (`-77,2 %` de vocabulaire tout en préservant les négations et acronymes cyber), comparaison méthodique de `9` représentations vectorielles et `11` modèles issus de trois familles, jusqu'au déploiement sur `147 784` vulnérabilités récentes (`2025–2026`).
 
-Le modèle champion **`DistilBERT (Fine-Tuned)`** atteint **`74,41 %` d'Accuracy** (`0,6414` F1-macro, `0,7465` F1-weighted), avec **`89,4 %` d'erreurs limitées à un palier adjacent** et une confiance moyenne de **`81,5 %`** sur les `5 517` vulnérabilités récentes dépourvues de score CVSS officiel.
+Le modèle champion **`DistilBERT (Fine-Tuned)`** atteint **`74,41 %` d'Accuracy** (`0,6414` F1-macro, `0,7465` F1-weighted), avec **`89,4 %` d'erreurs limitées à un palier adjacent**. L'analyse critique nuance ce résultat : sur des descriptions réellement nouvelles (Test sans quasi-doublons) il obtient `72,6 %` d'accuracy, et sur les CVE de 2025–2026 notées par le NVD `68,1 %`. La prédiction de sévérité à partir du texte seul est donc **utile pour un premier tri** des vulnérabilités non encore notées, mais ne remplace pas l'évaluation CVSS d'un analyste. Les pistes les plus prometteuses sont l'ajout de la métadonnée CWE, un contexte plus long et un protocole d'évaluation temporel.
+
+---
+
+## 10. Références
+
+**Données et normes**
+
+- NIST, *National Vulnerability Database — CVE API 2.0*, https://nvd.nist.gov/developers/vulnerabilities
+- FIRST, *Common Vulnerability Scoring System v3.1: Specification Document*, https://www.first.org/cvss/v3.1/specification-document
+- MITRE, *Common Weakness Enumeration (CWE)*, https://cwe.mitre.org
+
+**Méthodes et modèles**
+
+- T. Mikolov et al., *Efficient Estimation of Word Representations in Vector Space*, 2013 (Word2Vec).
+- J. Pennington, R. Socher, C. Manning, *GloVe: Global Vectors for Word Representation*, EMNLP 2014.
+- P. Bojanowski et al., *Enriching Word Vectors with Subword Information*, TACL 2017 (FastText).
+- Q. Le, T. Mikolov, *Distributed Representations of Sentences and Documents*, ICML 2014 (Doc2Vec).
+- M. Peters et al., *Deep Contextualized Word Representations*, NAACL 2018 (ELMo).
+- J. Devlin et al., *BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding*, NAACL 2019.
+- V. Sanh et al., *DistilBERT, a distilled version of BERT*, 2019.
+- N. Reimers, I. Gurevych, *Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks*, EMNLP 2019.
+- S. Hochreiter, J. Schmidhuber, *Long Short-Term Memory*, 1997 ; K. Cho et al., *Learning Phrase Representations using RNN Encoder–Decoder*, 2014 (GRU).
+- Modèles Hugging Face `jackaduma/SecBERT`, `distilbert-base-uncased`, `sentence-transformers/all-MiniLM-L6-v2`.
+
+**Bibliothèques :** scikit-learn, gensim, NLTK, PyTorch, Hugging Face Transformers, sentence-transformers, pandas, matplotlib, seaborn.
+
