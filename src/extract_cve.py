@@ -33,7 +33,7 @@ def extract_cvss(metrics: dict) -> tuple:
 
 
 def extract_cwe(weaknesses: list) -> str | None:
-    """Retourne le premier identifiant CWE valide (hors NVD-CWE-noinfo/Other)."""
+    """Retourne le premier identifiant CWE-xxx ; a defaut, la valeur NVD (NVD-CWE-noinfo / NVD-CWE-Other)."""
     fallback = None
     for w in weaknesses:
         for desc in w.get("description", []):

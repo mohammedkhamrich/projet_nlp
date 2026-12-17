@@ -11,6 +11,7 @@
 ### Slide 1 — Page de titre
 - **Titre :** Prédiction Automatique de la Sévérité CVSS des Vulnérabilités (CVE) par NLP & Text Mining
 - **Sous-titre :** De la Collecte NVD API 2.0 à la Comparaison de 11 Modèles (ML, DL Séquentiel, Transformers)
+- **Réalisé par :** Othmane LAARICH & Mohammed KHAMRICH
 - **Contexte :** ENSA Béni Mellal — Cycle d'Ingénieur IAC S3 — Encadrant : Pr. Y. MADANI (2026–2027)
 - **Message oral :** Présenter l'objectif : automatiser le triage de criticité des vulnérabilités dès leur publication avant même la notation manuelle CVSS.
 

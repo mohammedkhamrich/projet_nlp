@@ -3,6 +3,7 @@
 
 **Établissement :** ENSA Béni Mellal — Cycle d'Ingénieur IAC (Semestre 3)  
 **Module :** NLP & Text Mining — *De la Collecte des Données à l'Application des Modèles de Text Mining*  
+**Réalisé par :** Othmane LAARICH & Mohammed KHAMRICH  
 **Encadrant :** Pr. Y. MADANI  
 **Année universitaire :** 2026–2027  
 

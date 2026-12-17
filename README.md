@@ -1,6 +1,7 @@
 # Projet Intégrateur NLP & Text Mining — Prédiction de la Sévérité CVSS des Vulnérabilités (CVE / NVD)
 
 **Module :** NLP & Text Mining (Cycle d'Ingénieur IAC – S3, ENSA Béni Mellal)  
+**Réalisé par :** Othmane LAARICH & Mohammed KHAMRICH  
 **Encadrant :** Pr. Y. MADANI — Année universitaire 2026-2027  
 
 Ce dépôt contient l'ensemble du pipeline NLP de bout en bout permettant de collecter les vulnérabilités officielles de la **National Vulnerability Database (NVD API 2.0)**, nettoyer les textes sans fuite de données (*data leakage*), comparer **9 méthodes de représentation numérique**, entraîner et évaluer **11 modèles** (ML Classique, Deep Learning Séquentiel et Transformers), puis appliquer le modèle champion sur les CVE récentes (`2025–2026`).
