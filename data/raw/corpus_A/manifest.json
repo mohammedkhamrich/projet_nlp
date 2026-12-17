@@ -1,0 +1,14 @@
+{
+  "corpus": "corpus_A",
+  "source": "https://services.nvd.nist.gov/rest/json/cves/2.0",
+  "periode": [
+    "2025-01-01",
+    "2026-11-30"
+  ],
+  "date_collecte_utc": "2026-12-01T14:20:04.723075+00:00",
+  "resultsPerPage": 2000,
+  "fenetre_jours": 119,
+  "cle_api_utilisee": true,
+  "fichiers": 83,
+  "enregistrements": 160041
+}

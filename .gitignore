@@ -1,7 +1,11 @@
 .env
 .venv/
-data/raw/
-logs/
+data/raw/*
+!data/raw/*/
+data/raw/*/*
+!data/raw/*/manifest.json
+logs/*
+!logs/collecte.log
 __pycache__/
 .ipynb_checkpoints/
 models/ft_cve_100d.model*
