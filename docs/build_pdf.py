@@ -27,28 +27,31 @@ BROWSERS = [
 
 CSS = """
 @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
-body { font-family: "Segoe UI", Calibri, Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #1d2327; }
-h1 { font-size: 22pt; color: #1f3a5f; margin: 0 0 6pt; }
-h2 { font-size: 15pt; color: #1f3a5f; border-bottom: 1.5px solid #1f3a5f; padding-bottom: 3pt; margin-top: 18pt; }
-h3 { font-size: 12pt; color: #2a6f97; margin-top: 14pt; }
+body { font-family: "Times New Roman", Times, serif; font-size: 11pt; line-height: 1.4; color: #1d2327; }
+h1 { font-size: 22pt; color: #000; margin: 0 0 6pt; }
+h2 { font-size: 16pt; color: #000; border-bottom: 1.5px solid #000; padding-bottom: 3pt; margin-top: 18pt; }
+h3 { font-size: 13.5pt; color: #000; margin-top: 14pt; }
+h4, h5, h6 { color: #000; }
+h1, h2, h3, h4 { page-break-after: avoid; }
 h2.section { page-break-before: always; }
-code { font-family: Consolas, "Courier New", monospace; font-size: 9pt; background: #f2f4f7; padding: 0 2px; border-radius: 2px; }
-table { border-collapse: collapse; width: 100%; margin: 8pt 0; font-size: 8.8pt; page-break-inside: avoid; }
+code { font-family: "Times New Roman", Times, serif; font-size: 1em; background: #f2f4f7; padding: 0 2px; border-radius: 2px; }
+table { border-collapse: collapse; width: 100%; margin: 8pt 0; font-size: 9.5pt; page-break-inside: avoid; }
 th, td { border: 1px solid #c9d1d9; padding: 3pt 5pt; vertical-align: top; }
 th { background: #e8eef5; }
 tr:nth-child(even) td { background: #fafbfc; }
 blockquote { border-left: 3px solid #2a6f97; margin: 8pt 0; padding: 2pt 10pt; color: #33404d; background: #f5f8fb; }
 figure { margin: 10pt 0; text-align: center; page-break-inside: avoid; }
-figure img { max-width: 100%; max-height: 95mm; }
-figcaption { font-size: 9pt; color: #555; font-style: italic; margin-top: 3pt; }
+figure img { max-width: 100%; max-height: 85mm; }
+figcaption { font-size: 10pt; color: #555; font-style: italic; margin-top: 3pt; }
 hr { display: none; }
 .cover { height: 250mm; display: flex; flex-direction: column; justify-content: center; text-align: center; page-break-after: always; }
-.cover .school { font-size: 13pt; color: #333; margin-bottom: 30mm; }
+.cover .logo { width: 70mm; margin: 0 auto 8mm; }
+.cover .school { font-size: 13pt; color: #000; margin-bottom: 24mm; }
 .cover h1 { font-size: 26pt; }
-.cover .subtitle { font-size: 15pt; color: #2a6f97; margin: 6mm 0 25mm; }
+.cover .subtitle { font-size: 15pt; color: #000; margin: 6mm 0 25mm; }
 .cover .meta { font-size: 12pt; line-height: 1.9; }
 .cover .authors { font-size: 14pt; font-weight: 600; margin-bottom: 6mm; }
-.toctitle { font-size: 15pt; color: #1f3a5f; font-weight: 600; border-bottom: 1.5px solid #1f3a5f; padding-bottom: 3pt; margin-bottom: 8pt; }
+.toctitle { font-size: 16pt; color: #000; font-weight: 600; border-bottom: 1.5px solid #000; padding-bottom: 3pt; margin-bottom: 8pt; }
 .toc ul { list-style: none; padding-left: 14pt; }
 .toc > ul { padding-left: 0; }
 .toc a { color: #1d2327; text-decoration: none; }
@@ -83,6 +86,7 @@ def build_html() -> str:
         body = body.replace(f'<h2 id="{i}-', f'<h2 class="section" id="{i}-')
     cover = """
 <div class="cover">
+  <img class="logo" src="figures/logo_ensabm.png" alt="Logo de l'ENSA Béni Mellal">
   <div class="school">Université Sultan Moulay Slimane<br>École Nationale des Sciences Appliquées — Béni Mellal<br>Cycle d'Ingénieur IAC — Semestre 3</div>
   <h1>Prédiction automatique de la sévérité CVSS des vulnérabilités logicielles (CVE / NVD)</h1>
   <div class="subtitle">Projet intégrateur — NLP &amp; Text Mining<br>De la collecte des données à l'application des modèles</div>
