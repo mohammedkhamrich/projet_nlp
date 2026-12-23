@@ -1,7 +1,7 @@
 # Documentation de la procédure de collecte — Projet NLP & Text Mining (CVE / NVD)
 
 ## 1. Objectif et problématique
-Ce document décrit la procédure de collecte des données pour l'**Étape 1** du projet intégrateur (Module *NLP & Text Mining*, Cycle d'Ingénieur IAC – S3, ENSA Béni Mellal).
+Ce document décrit la procédure de collecte des données pour l'**Étape 1** du projet intégrateur (Module *NLP & Text Mining*, Cycle d'Ingénieur IACS – S3, ENSA Béni Mellal).
 
 **Problématique choisie :** Prédire automatiquement le niveau de sévérité CVSS (et analyser les types de vulnérabilités) d'une faille logicielle à partir de sa description textuelle en anglais.
 

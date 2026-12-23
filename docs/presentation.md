@@ -2,7 +2,7 @@
 ## Prédiction de la Sévérité CVSS des Vulnérabilités Logicielles (CVE / NVD)
 
 **Réalisé par :** Othmane LAARICH & Mohammed KHAMRICH  
-**Encadrant :** Pr. Y. MADANI — ENSA Béni Mellal, Cycle d'Ingénieur IAC S3, 2026–2027  
+**Encadrant :** Pr. Y. MADANI — ENSA Béni Mellal, Cycle d'Ingénieur IACS S3, 2026–2027  
 **Durée cible :** 12 à 15 minutes + 5 minutes de questions  
 **Diapositives :** `docs/presentation.pdf` (14 slides, notes orales incluses dans la version en ligne).
 

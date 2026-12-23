@@ -1,7 +1,7 @@
 # Rapport Final — Projet Intégrateur NLP & Text Mining
 ## Prédiction Automatique de la Sévérité CVSS des Vulnérabilités Logicielles (CVE / NVD)
 
-**Établissement :** ENSA Béni Mellal — Cycle d'Ingénieur IAC (Semestre 3)  
+**Établissement :** ENSA Béni Mellal — Cycle d'Ingénieur IACS (Semestre 3)  
 **Module :** NLP & Text Mining — *De la Collecte des Données à l'Application des Modèles de Text Mining*  
 **Réalisé par :** Othmane LAARICH & Mohammed KHAMRICH  
 **Encadrant :** Pr. Y. MADANI  

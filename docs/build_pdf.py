@@ -87,7 +87,7 @@ def build_html() -> str:
     cover = """
 <div class="cover">
   <img class="logo" src="figures/logo_ensabm.png" alt="Logo de l'ENSA Béni Mellal">
-  <div class="school">Université Sultan Moulay Slimane<br>École Nationale des Sciences Appliquées — Béni Mellal<br>Cycle d'Ingénieur IAC — Semestre 3</div>
+  <div class="school">Université Sultan Moulay Slimane<br>École Nationale des Sciences Appliquées — Béni Mellal<br>Cycle d'Ingénieur IACS — Semestre 3</div>
   <h1>Prédiction automatique de la sévérité CVSS des vulnérabilités logicielles (CVE / NVD)</h1>
   <div class="subtitle">Projet intégrateur — NLP &amp; Text Mining<br>De la collecte des données à l'application des modèles</div>
   <div class="meta">
