@@ -89,7 +89,34 @@ Sur `corpus_B` (`155 999` lignes finales) :
 
 ## 4. Étape 3 — Représentations numériques du texte (9 méthodes)
 
-L'ensemble des **9 approches** de vectorisation du cours ont été implémentées, mesurées et comparées dans `notebooks/projet_nlp_cve.ipynb` :
+Un modèle d'apprentissage ne traite que des nombres : chaque description doit donc être convertie en vecteur. Les **9 approches** demandées ont été implémentées, mesurées et comparées dans `notebooks/projet_nlp_cve.ipynb`.
+
+### 4.1 Principe de chaque méthode
+
+**Représentations par fréquence (vecteurs creux)**
+
+- **BoW (*Bag-of-Words*) :** chaque texte est décrit par le nombre d'occurrences de chaque terme du vocabulaire. L'ordre des mots est ignoré. Nous ajoutons les bigrammes pour conserver des expressions comme *buffer overflow*.
+- **TF-IDF :** le comptage est multiplié par un poids de rareté, `ln((1 + N) / (1 + df)) + 1`, où `N` est le nombre de textes et `df` le nombre de textes contenant le terme. Un mot banal (*vulnerability*) est atténué, un terme spécifique (*sql injection*) est renforcé.
+
+**Embeddings statiques (un vecteur dense fixe par mot)**
+
+- **Word2Vec (Skip-gram) :** un petit réseau de neurones apprend à prédire les mots voisins d'un mot dans une fenêtre de 5 mots. Les mots employés dans des contextes semblables obtiennent des vecteurs proches.
+- **GloVe :** les vecteurs sont ajustés pour reproduire les co-occurrences des mots comptées sur tout le corpus. Nous utilisons une version préentraînée sur Wikipédia et Gigaword.
+- **FastText :** reprend Word2Vec, mais représente chaque mot par la somme de ses n-grammes de caractères. Un mot jamais vu reçoit ainsi un vecteur à partir de ses morceaux.
+
+Pour ces trois méthodes, le vecteur d'une description est la moyenne des vecteurs de ses mots.
+
+**Embedding de document**
+
+- **Doc2Vec (PV-DM) :** étend Word2Vec en apprenant un vecteur propre à chaque document, utilisé avec les mots du contexte pour prédire le mot suivant.
+
+**Représentations contextuelles (le vecteur dépend de la phrase)**
+
+- **ELMo :** deux LSTM lisent la phrase, l'un de gauche à droite, l'autre de droite à gauche, et apprennent à prédire le mot suivant ou précédent. Le vecteur d'un mot combine les couches du réseau.
+- **BERT :** un Transformer relie chaque token à tous les autres par *self-attention*. Il est préentraîné à retrouver des mots masqués, puis peut être ajusté à une tâche (*fine-tuning*). Nous utilisons DistilBERT, sa version allégée.
+- **SBERT :** ajuste un modèle de type BERT avec une architecture siamoise sur des paires de phrases, afin que deux phrases de sens proche aient une similarité cosinus élevée.
+
+### 4.2 Représentations obtenues
 
 | # | Méthode | Niveau | Dimension | Nature | Contextuel | Gère OOV | Résultat clé observé sur Corpus B |
 |---|---|---|---:|---|---|---|---|
@@ -99,7 +126,7 @@ L'ensemble des **9 approches** de vectorisation du cours ont été implémentée
 | 4 | **GloVe (`wiki-gigaword-100`)** | Mot (co-occurrence) | 100 | Dense `float32` | Non | Non | `400 000` mots (`169,8 s`), **décalage de domaine prouvé** (`injection → lethal, dose, infusion`) |
 | 5 | **FastText (sous-mots CVE)** | Sous-mot (n-grammes) | 100 | Dense `float32` | Non | **Oui** | `230,3 s`, gère le mot inconnu `sqliinjection_custom` (norme `1,889`) et variantes `rxss/uxss` |
 | 6 | **Doc2Vec (PV-DM)** | Document | 100 | Dense `float32` | Partiel | Via `infer` | `221,0 s` (`59,51 Mo`), retrouve `CVE-2018-3811` (`cos=0,668`) proche de `CVE-2018-3810` |
-| 7 | **ELMo (BiLM PyTorch)** | Mot contextuel (BiLSTM) | 256 | Dense `float32` | **Oui** | Possible (char) | Entraîné sur 15k CVE (`901,9 s`, vocab `8 002`), `cos('root' user vs dir) = 0,996` : contexte très peu capté |
+| 7 | **ELMo (BiLM PyTorch)** | Mot contextuel (BiLSTM) | 256 | Dense `float32` | **Oui** | Non ici (sans caractères) | Entraîné sur 15k CVE (`901,9 s`, vocab `8 002`), `cos('root' user vs dir) = 0,996` : contexte très peu capté |
 | 8 | **BERT (`distilbert-base-uncased`)** | Token / Phrase (Attention) | 768 | Dense `float32` | **Oui** | **Oui** (WordPiece) | Sur 1 000 CVE (`385,9 s`), sépare nettement la polysémie : `cos('root') = 0,822` |
 | 9 | **SBERT (`all-MiniLM-L6-v2`)** | Phrase siamoise | 384 | Dense `float32` | **Oui** | **Oui** (WordPiece) | `140,7 s`, recherche sémantique pertinente (`cos=0,610` sur SQLi RCE) |
 
@@ -108,6 +135,30 @@ L'ensemble des **9 approches** de vectorisation du cours ont été implémentée
 **ELMo vs BERT :** la similarité de `0,996` entre les deux occurrences de `root` montre que notre mini-BiLM (2 époques sur 15 000 descriptions, sans couche de caractères) **capte très peu le contexte**, contrairement à BERT (`0,822`) qui sépare nettement les deux sens. Ce résultat illustre l'avantage du pré-entraînement massif des Transformers sur un BiLM entraîné localement (l'ELMo original est appris sur environ un milliard de mots).
 
 **Enseignement clé :** L'expérience GloVe vs Word2Vec démontre l'importance cruciale d'un entraînement sur le domaine cybersécurité : sur Wikipédia, `injection` relève du domaine médical, alors que sur le corpus NVD il relève immédiatement de l'injection SQL.
+
+### 4.3 Avantages et limites
+
+| Méthode | Avantages | Limites |
+|---|---|---|
+| **BoW** | Simple, rapide, interprétable | Ignore l'ordre et le sens ; les mots banals dominent |
+| **TF-IDF** | Fait ressortir les termes discriminants ; léger et interprétable | Deux synonymes n'ont aucun lien ; grande dimension |
+| **Word2Vec** | Capture le vocabulaire cyber (`sql` proche de `sqli`) ; vecteurs compacts | Un seul vecteur par mot ; mots inconnus ignorés ; la moyenne efface l'ordre |
+| **GloVe** | Prêt à l'emploi ; vocabulaire très large (400 000 mots) | Décalage de domaine : `injection` y est un terme médical |
+| **FastText** | Gère les mots inconnus et les variantes (`rxss`, `uxss`) | Rapproche parfois des mots par leur forme plutôt que par leur sens ; un seul vecteur par mot |
+| **Doc2Vec** | Vecteur direct par document, sans moyenne de mots | Un nouveau texte exige une étape d'inférence, au résultat légèrement variable |
+| **ELMo** | Distingue en principe les sens d'un mot selon la phrase | Lent (lecture séquentielle) ; exige un très grand corpus, d'où notre résultat faible |
+| **BERT** | Contexte complet dans les deux sens ; adaptable par fine-tuning | Coûteux sans GPU ; textes tronqués (128 tokens ici) ; peu interprétable |
+| **SBERT** | Phrases directement comparables ; vecteurs plus compacts que BERT | Non spécialisé en cybersécurité sans fine-tuning |
+
+### 4.4 Choix retenus pour la modélisation
+
+Aucune représentation n'est la meilleure dans tous les cas : elle doit convenir au modèle qui la reçoit. Trois associations ont donc été retenues pour l'étape 5.
+
+- **TF-IDF avec les modèles classiques :** les modèles linéaires exploitent bien les vecteurs creux de grande dimension. Avec la même régression logistique, TF-IDF atteint `69,49 %` d'accuracy, contre `49,99 %` pour la moyenne Word2Vec. Cette moyenne a aussi été testée avec Random Forest (`69,40 %`).
+- **Word2Vec avec BiLSTM et BiGRU :** ces réseaux lisent les vecteurs mot après mot et conservent l'ordre perdu par la moyenne.
+- **BERT avec fine-tuning :** la représentation s'adapte elle-même à la prédiction de la sévérité.
+
+GloVe, FastText, Doc2Vec, ELMo et SBERT ont servi à la comparaison des représentations ; ils n'ont pas été utilisés pour entraîner un classifieur.
 
 ---
 
